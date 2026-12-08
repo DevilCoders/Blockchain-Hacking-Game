@@ -1,1 +1,22 @@
-# Blockchain-Hacking-Game
+# HACKERS // GHOST PROTOCOL
+**DevilCoders | Unreal Engine 5 | pre-alpha 0.1**
+
+A cyberpunk hacking adventure with fictional, offline network puzzles. This first vertical slice builds its underground headquarters at runtime from Unreal Engine meshes and lights; no marketplace asset pack is required.
+
+## Run the Unreal prototype (Windows)
+1. Install Unreal Engine 5.6 and Visual Studio 2022 with Game Development with C++ and Windows SDK.
+2. Clone this branch; open `HACKERS.uproject` and rebuild missing modules if prompted.
+3. Press Play in the editor. The game uses the engine Entry map and constructs the hideout on startup. If your engine installation does not include that map, create an empty Basic map, save it in Content/Maps and set it as Editor Startup Map and Game Default Map.
+4. WASD to move, mouse to look, E near a terminal to start/leave a puzzle, 1/2/3 to route nodes, R to reset the active attempt. Follow the HUD to three terminals. Complete all three to earn 300 fictional credits and 150 XP.
+
+The C++ source has not yet been compiled in an Unreal installation. Windows is the initial target; Android touch UI, mobile rendering and packaging need implementation and device tests. For a Windows build, use Platforms > Windows > Package Project after verifying the map cooks.
+
+## Play the browser concept
+Open `preview/index.html` in a modern browser for an independent interactive mock-up of the mission UI. It is not the Unreal game or a connected backend.
+
+## Project boundaries
+- All puzzles simulate fictional systems; no sockets, shell commands, real targets or network scanning.
+- Prototype balances are local and reset on restart. No real money, blockchain transactions, wallet secrets or payouts.
+- Future multiplayer must validate gameplay and award balances on trusted servers. Store builds must follow each storefront's current rules.
+- See [architecture](docs/ARCHITECTURE.md) for milestones and launch gates.
+- This repository is public; no commercial credentials, licensed assets or private signing material belong here.
