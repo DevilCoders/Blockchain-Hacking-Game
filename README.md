@@ -1,5 +1,5 @@
 # HACKERS // GHOST PROTOCOL
-**DevilCoders | Unreal Engine 5 | pre-alpha 0.1**
+**DevilCoders | Unreal Engine 5 | pre-alpha 0.2**
 
 A cyberpunk hacking adventure with fictional, offline network puzzles. This first vertical slice builds its underground headquarters at runtime from Unreal Engine meshes and lights; no marketplace asset pack is required.
 
@@ -20,3 +20,6 @@ Open `preview/index.html` in a modern browser for an independent interactive moc
 - Future multiplayer must validate gameplay and award balances on trusted servers. Store builds must follow each storefront's current rules.
 - See [architecture](docs/ARCHITECTURE.md) for milestones and launch gates.
 - This repository is public; no commercial credentials, licensed assets or private signing material belong here.
+
+## Ghost Network local server (new)
+Run `node server/server.cjs` with Node.js 22.13+, then visit http://127.0.0.1:8787. This browser client uses a persistent, server-validated fictional economy and cosmetic inventory. See [server setup and limitations](server/README.md). The Unreal build is not yet connected to this service.

@@ -18,3 +18,7 @@ Build/*/FileOpenOrder/
 !.env.example
 __pycache__/
 *.pyc
+
+# Local alpha database
+server/*.sqlite
+server/*.sqlite-*
