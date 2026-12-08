@@ -1,0 +1,24 @@
+# Unreal generated files
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+.vs/
+.idea/
+*.sln
+*.VC.db
+*.suo
+*.user
+*.apk
+*.aab
+*.pdb
+Build/*/FileOpenOrder/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+
+# Local alpha database
+server/*.sqlite
+server/*.sqlite-*
