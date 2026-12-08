@@ -1,5 +1,6 @@
 'use strict';
 const {test}=require('node:test');
+const http=require('node:http');
 const assert=require('node:assert/strict');
 const {mkdtempSync,rmSync}=require('node:fs');
 const {tmpdir}=require('node:os');
@@ -51,5 +52,25 @@ test('HTTP session, authenticated profile and stale action rejection',async()=>{
     const p=await (await fetch(root+'/api/profile',{headers})).json();assert.equal(p.linked,true);
     assert.equal((await fetch(root)).status,200);
     assert.equal((await fetch(root+'/client.js')).status,200);
+  }finally{await new Promise(resolve=>server.close(resolve));db.close();}
+});
+
+test('local boundary and malformed request protection',async()=>{
+  const db=open(':memory:'),server=createServer(db);
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  try{
+    const port=server.address().port,root='http://127.0.0.1:'+port;
+    const forged=await new Promise((resolve,reject)=>{
+      const req=http.get({hostname:'127.0.0.1',port,path:'/health',headers:{Host:'untrusted.example'}},res=>{res.resume();resolve(res.statusCode);});
+      req.on('error',reject);
+    });
+    assert.equal(forged,403);
+    const post=(body,headers={})=>fetch(root+'/api/session',{method:'POST',headers:{'Content-Type':'application/json',...headers},body});
+    assert.equal((await post('{}',{Origin:'https://untrusted.example'})).status,403);
+    assert.equal((await post('[]')).status,400);
+    assert.equal((await post('not json')).status,400);
+    assert.equal((await post(JSON.stringify({data:'x'.repeat(5000)}))).status,413);
+    assert.equal((await post('{}',{'Content-Type':'text/plain'})).status,415);
+    assert.equal((await post('{}',{Origin:root})).status,201);
   }finally{await new Promise(resolve=>server.close(resolve));db.close();}
 });

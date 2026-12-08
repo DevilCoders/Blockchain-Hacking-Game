@@ -1,6 +1,6 @@
 # HACKERS // Engineering direction
 ## Vertical slice
-One procedural hideout, first-person movement, three fixed fictional logic puzzles, HUD and session-only XP/credits. No dependencies outside UE5.6. Browser preview is an independent design mockup. Target Windows first.
+One procedural hideout, first-person movement, three fixed fictional logic puzzles, HUD and locally saved offline XP/credits. No dependencies outside UE5.6. Browser preview is an independent design mockup. Target Windows first.
 
 ## Planned architecture
 - Unreal client: movement, rendering, UI, input, accessibility and platform-specific packaging.
@@ -27,3 +27,6 @@ One procedural hideout, first-person movement, three fixed fictional logic puzzl
 5. Add testnet-only wallet and optional claims after policy/legal review. Production payout remains a separate release decision.
 
 No production infrastructure is deployed. No store submission or real-money integration has been performed.
+
+## Implemented local alpha (0.2)
+The independent Node.js/SQLite service now has server-computed fictional rewards, revision checks, a transaction ledger, persistent guest profiles, inventory and a browser client. Unreal offline saves and mobile/gamepad input source are implemented, but no Unreal-to-service integration exists. See [production release gates](RELEASE-GATES.md) and [local server instructions](../server/README.md).
