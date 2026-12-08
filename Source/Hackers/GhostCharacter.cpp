@@ -1,4 +1,10 @@
 #include "GhostCharacter.h"
+#include "GhostSaveGame.h"
+#include "GhostPuzzle.h"
+#include "GhostTouchLayout.h"
+#include "Kismet/GameplayStatics.h"
+#include "GameFramework/PlayerController.h"
+#include "Engine/World.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/InputComponent.h"
@@ -6,7 +12,7 @@
 
 namespace
 {
-    constexpr int32 Routes[3][3]={{2,1,3},{3,2,1},{1,3,2}};
+    const TCHAR* SaveSlot=TEXT("GhostOfflineCampaign_v1");
 }
 
 AGhostCharacter::AGhostCharacter()
@@ -19,6 +25,62 @@ AGhostCharacter::AGhostCharacter()
     bUseControllerRotationYaw=true;
     GetCharacterMovement()->MaxWalkSpeed=420.f;
 }
+bool AGhostCharacter::UsesTouchHUD()
+{
+#if PLATFORM_ANDROID || PLATFORM_IOS
+    return true;
+#else
+    return false;
+#endif
+}
+void AGhostCharacter::BeginPlay()
+{
+    Super::BeginPlay();
+    if(GetNetMode()==NM_Standalone) LoadOfflineProgress();
+}
+void AGhostCharacter::LoadOfflineProgress()
+{
+    if(!UGameplayStatics::DoesSaveGameExist(SaveSlot,0)) return;
+    auto* Save=Cast<UGhostSaveGame>(UGameplayStatics::LoadGameFromSlot(SaveSlot,0));
+    if(!Save || Save->Version!=1 || Save->CompletedMissions<0 || Save->CompletedMissions>MissionCount)
+    {
+        Status=TEXT("Offline save invalid. Starting a new session.");
+        return;
+    }
+    Mission=Save->CompletedMissions;
+    Credits=Mission*100; XP=Mission*50;
+    Status=Mission==MissionCount?TEXT("Campaign complete. Offline progress restored."):TEXT("Offline progress restored. Find the active terminal.");
+}
+bool AGhostCharacter::SaveOfflineProgress()
+{
+    if(GetNetMode()!=NM_Standalone) return false;
+    auto* Save=Cast<UGhostSaveGame>(UGameplayStatics::CreateSaveGameObject(UGhostSaveGame::StaticClass()));
+    if(!Save) return false;
+    Save->CompletedMissions=Mission;
+    return UGameplayStatics::SaveGameToSlot(Save,SaveSlot,0);
+}
+void AGhostCharacter::TurnRate(float Value)
+{
+    if(!bLinked) AddControllerYawInput(Value*100.f*GetWorld()->GetDeltaSeconds());
+}
+void AGhostCharacter::LookRate(float Value)
+{
+    if(!bLinked) AddControllerPitchInput(Value*85.f*GetWorld()->GetDeltaSeconds());
+}
+void AGhostCharacter::TouchPressed(ETouchIndex::Type Finger,FVector Location)
+{
+    if(!UsesTouchHUD()) return;
+    auto* PC=Cast<APlayerController>(GetController());
+    if(!PC) return;
+    int32 W=0,H=0; PC->GetViewportSize(W,H);
+    if(W<=0 || H<=0) return;
+    const FGhostTouchLayout Layout(W,H);
+    const FVector2D P(Location.X,Location.Y);
+    if(Layout.Link().IsInside(P)) { Interact(); return; }
+    if(!bLinked) return;
+    if(Layout.Clear().IsInside(P)) { ResetPuzzle(); return; }
+    for(int32 I=0;I<3;++I) if(Layout.Node(I).IsInside(P)) { ChooseNode(I+1); return; }
+}
 void AGhostCharacter::SetupPlayerInputComponent(UInputComponent* Input)
 {
     Super::SetupPlayerInputComponent(Input);
@@ -26,6 +88,9 @@ void AGhostCharacter::SetupPlayerInputComponent(UInputComponent* Input)
     Input->BindAxis("MoveRight",this,&AGhostCharacter::Right);
     Input->BindAxis("Turn",this,&AGhostCharacter::AddControllerYawInput);
     Input->BindAxis("LookUp",this,&AGhostCharacter::AddControllerPitchInput);
+    Input->BindAxis("TurnRate",this,&AGhostCharacter::TurnRate);
+    Input->BindAxis("LookRate",this,&AGhostCharacter::LookRate);
+    Input->BindTouch(IE_Pressed,this,&AGhostCharacter::TouchPressed);
     Input->BindAction("Interact",IE_Pressed,this,&AGhostCharacter::Interact);
     Input->BindAction("NodeOne",IE_Pressed,this,&AGhostCharacter::NodeOne);
     Input->BindAction("NodeTwo",IE_Pressed,this,&AGhostCharacter::NodeTwo);
@@ -60,7 +125,7 @@ void AGhostCharacter::Interact()
 void AGhostCharacter::ChooseNode(int32 Node)
 {
     if(!bLinked || !IsNearTerminal() || Mission>=MissionCount) return;
-    if(Node!=Routes[Mission][Step])
+    if(!FGhostPuzzle::IsCorrect(Mission,Step,Node))
     {
         Step=0; ++Trace;
         Status=TEXT("ROUTE REJECTED // Sequence reset.");
@@ -73,6 +138,7 @@ void AGhostCharacter::ChooseNode(int32 Node)
     {
         Credits+=100; XP+=50; ++Mission; Step=Trace=0; bLinked=false;
         Status=Mission==MissionCount ? TEXT("GHOST PROTOCOL COMPLETE // 300 credits, 150 XP.") : TEXT("MISSION COMPLETE // +100 credits / +50 XP. Find next terminal.");
+        if(!SaveOfflineProgress()) Status+=TEXT(" // Offline save unavailable.");
     }
 }
 void AGhostCharacter::ResetPuzzle()

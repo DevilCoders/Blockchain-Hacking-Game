@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "InputCoreTypes.h"
 #include "GhostCharacter.generated.h"
 
 class UCameraComponent;
@@ -10,6 +11,8 @@ class HACKERS_API AGhostCharacter : public ACharacter
     GENERATED_BODY()
 public:
     AGhostCharacter();
+    virtual void BeginPlay() override;
+    static bool UsesTouchHUD();
     virtual void SetupPlayerInputComponent(UInputComponent* Input) override;
     int32 GetMission() const { return Mission; }
     int32 GetCredits() const { return Credits; }
@@ -28,6 +31,11 @@ private:
     int32 Mission=0, Credits=0, XP=0, Step=0, Trace=0;
     bool bLinked=false;
     FString Status=TEXT("Find terminal 01. Stay in the simulation.");
+    bool SaveOfflineProgress();
+    void LoadOfflineProgress();
+    void TurnRate(float Value);
+    void LookRate(float Value);
+    void TouchPressed(ETouchIndex::Type Finger, FVector Location);
     void Forward(float Value);
     void Right(float Value);
     void Interact();
