@@ -1,6 +1,6 @@
 # HACKERS // Engineering direction
 ## Vertical slice
-One procedural hideout, first-person movement, three fixed fictional logic puzzles, HUD and locally saved offline XP/credits. No dependencies outside UE5.6. Browser preview is an independent design mockup. Target Windows first.
+One procedural hideout, first-person movement, three fixed fictional logic puzzles, HUD and locally saved offline XP/credits. No dependencies outside UE5.0. Browser preview is an independent design mockup. Target Windows first.
 
 ## Planned architecture
 - Unreal client: movement, rendering, UI, input, accessibility and platform-specific packaging.
@@ -12,7 +12,7 @@ One procedural hideout, first-person movement, three fixed fictional logic puzzl
 - Security: all hacking takes place in fictional puzzle data or separately authorized sandbox environments.
 
 ## Acceptance checks
-1. Open project and compile Editor target in UE5.6. Start Play with no missing assets.
+1. Open project and compile Editor target in UE5.0. Start Play with no missing assets.
 2. Walk to each terminal in order; verify wrong node resets progress and three failures disconnect.
 3. Correct routes: 2-1-3, 3-2-1, 1-3-2. Verify each award occurs once; final balance 300 credits, 150 XP. Reconnect cannot claim again.
 4. Verify Windows package boots into hideout. Android is not release-ready.
