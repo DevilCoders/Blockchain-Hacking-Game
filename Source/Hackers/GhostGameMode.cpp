@@ -47,7 +47,8 @@ void AGhostGameMode::Neon(const FVector& Position,const FColor& Color,float Stre
 {
     if(auto* Light=GetWorld()->SpawnActor<APointLight>(Position,FRotator::ZeroRotator))
     {
-        auto* Comp=Light->PointLightComponent;
+        auto* Comp=Light->FindComponentByClass<UPointLightComponent>();
+        if(!Comp) return;
         Comp->SetMobility(EComponentMobility::Movable);
         Comp->SetLightColor(FLinearColor(Color));
         Comp->SetIntensity(Strength);
